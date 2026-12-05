@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const first_timer = document.getElementById('first-timer');
     if (localStorage.getItem(STORAGE_KEY) !== null) {
         first_timer.hidden = true;
+        updateZoneButtons();
     }
     else {
         root.hidden = true;
@@ -123,7 +124,17 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('continue').addEventListener('click', function() {
         localStorage.setItem('userZone', parseInt(document.querySelector('#calibration-zones span').textContent[0]));
         localStorage.setItem('not-first-timer', 'true');
+        updateZoneButtons();
         document.getElementById('first-timer').hidden = true;
         document.getElementById('root').hidden = false;
     });
+    document.getElementById('recalibrate').addEventListener('click', function() {
+        localStorage.removeItem('userZone');
+        localStorage.removeItem('not-first-timer');
+        location.reload();
+    });
+    if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+}
+
 });

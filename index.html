@@ -6,6 +6,9 @@
     <title>Home Page</title>
     <script src="index.js"></script>
     <link rel="stylesheet" href="index.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#38bdf8">
+
 </head>
 <body>
     <h1 style="margin:0;position: absolute; top: 20px; left: 20px;">adzee-type</h1>
@@ -26,12 +29,14 @@
     </div>
     <div id="root">
         <div style="padding:100px;display:flex;justify-content:center;align-items:center;gap:5px;flex-direction:column;" id="buttons" >
-            <a><button>Zone 1: Beginner</button></a><br><br>
-            <a><button>Zone 2: Novice</button></a><br><br>
-            <a><button>Zone 3: Intermediate</button></a><br><br>
-            <a><button>Zone 4: Advanced</button></a><br><br>
-            <a><button>Zone 5: Expert</button></a>
+            <a href="zone1.html"><button>Zone 1: Beginner</button></a><br><br>
+            <a href="zone2.html"><button>Zone 2: Novice</button></a><br><br>
+            <a href="zone3.html"><button>Zone 3: Intermediate</button></a><br><br>
+            <a href="zone4.html"><button>Zone 4: Advanced</button></a><br><br>
+            <a href="zone5.html"><button>Zone 5: Expert</button></a>
+            
         </div>
+        <button id="recalibrate">Recalibrate</button>
     </div>
 </body>
 </html>
