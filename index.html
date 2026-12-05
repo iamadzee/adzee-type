@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Page</title>
+    <script src="index.js"></script>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <h1 style="margin:0;position: absolute; top: 20px; left: 20px;">adzee-type</h1>
+    <div id="first-timer">
+        <span id="first-timer-intro">
+        <p >15-second calibration of your typing speed to determine your zone.</p><br>
+        <button id="start-calibaration">Start Calibration</button>
+        </span>
+        <span id="calibration-content"   hidden>
+            <span id="calibration-timer">15</span><br>
+            <div id="calibration-test"></div>
+            <p id="calibration-accuracy" hidden>Accuracy: <span >0</span>%</p>
+            <p id="calibration-raw-wpm" hidden>Raw WPM: <span >0</span></p>
+            <p id="calibration-true-wpm" hidden>True WPM: <span >0</span></p>
+            <p id="calibration-zones" hidden>Your Zone: <span >0</span></p><br>
+            <button id="continue" hidden>Continue</button>
+        </span> 
+    </div>
+    <div id="root">
+        <div style="padding:100px;display:flex;justify-content:center;align-items:center;gap:5px;flex-direction:column;" id="buttons" >
+            <a><button>Zone 1: Beginner</button></a><br><br>
+            <a><button>Zone 2: Novice</button></a><br><br>
+            <a><button>Zone 3: Intermediate</button></a><br><br>
+            <a><button>Zone 4: Advanced</button></a><br><br>
+            <a><button>Zone 5: Expert</button></a>
+        </div>
+    </div>
+</body>
+</html>
