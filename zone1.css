@@ -1,0 +1,60 @@
+body {
+    background-color: black;
+}
+.title {
+    font-family: 'Roboto Mono', 'DejaVu Sans Mono', monospace;
+    color: white;
+    font-size: 2rem;
+    top: -1.5px;
+    left: 20px;
+    position: absolute;
+}
+#menu {
+    position:absolute;
+    top: 10%;
+    left: 25%;
+    display:flex;
+    justify-content: center;
+    gap:200px;
+}
+#menu button {
+    width: 200px;
+    height: 100px;
+      background-color: transparent;
+  color: #38bdf8;
+  border: 1px solid #38bdf8;
+  padding: 0.75rem 2rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+#menu button:hover {
+  background-color: #38bdf8;
+  color: #38bdf8;
+  color:black;
+}
+#text-based-div {
+    display:flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    max-width: 900px;
+    width:90%;
+}
+#text-based-div[hidden] {
+    display: none;
+}
+#key-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+.unlocked {
+    background-color: white;
+}
+.mastered {
+    background-color: #10ed18;
+}
