@@ -1,8 +1,8 @@
-
 document.addEventListener("DOMContentLoaded", function() {
-    let wordIdx=  0;
-    let letterIdx= 0;
+    let wordIdx = 0;
+    let letterIdx = 0;
     let mode = null;
+    let audioActive = false;
     const audioButton = document.getElementById("audio-based");
     const textButton = document.getElementById("text-based");
 
@@ -49,6 +49,29 @@ const keyHistory = {
   g: null, w: null, y: null, b: null, v: null, k: null,
   x: null, j: null, q: null, z: null
 };
+function renderKeyBar(barId, newlyUnlocked = null) {
+    const bar = document.getElementById(barId);
+    if (!bar) return;
+    bar.innerHTML = "";
+
+    Object.keys(keyHistory).forEach(ch => {
+        const badge = document.createElement("span");
+        badge.textContent = ch.toUpperCase();
+        badge.classList.add("key-badge");
+
+        if (keyHistory[ch] === null) {
+            badge.classList.add("locked");
+        } else {
+            badge.classList.add("unlocked");
+            if (ch === newlyUnlocked) {
+                badge.classList.add("newly-unlocked");
+            }
+        }
+
+        bar.appendChild(badge);
+    });
+}
+
 const starterWords = ["eat", "tea", "ten", "net", "tan", "ant", "ate", "neat"];
 
 
@@ -57,69 +80,120 @@ function getKeyAverage(ch) {
   if (!arr || arr.length === 0) return 0;
   return arr.reduce((sum, val) => sum + val, 0) / arr.length;
 }
+const TARGET_KEY_WPM = 35;
+const MIN_SAMPLES = 5;
+
+function recordKeySpeed(ch, elapsedMs) {
+    if (!keyHistory[ch] || elapsedMs <= 0) return;
+    const keyWpm = Math.min(250, 0.2 / (elapsedMs / 60000));
+    keyHistory[ch].push(keyWpm);
+    if (keyHistory[ch].length > 15) keyHistory[ch].shift();
+}
+
+function checkAndUnlockNextKey() {
+    const unlockedKeys = Object.keys(keyHistory).filter(k => keyHistory[k] !== null);
+    const allReady = unlockedKeys.every(
+        k => keyHistory[k].length >= MIN_SAMPLES && getKeyAverage(k) >= TARGET_KEY_WPM
+    );
+
+    if (allReady) {
+        const nextKey = Object.keys(keyHistory).find(k => keyHistory[k] === null);
+        if (nextKey) {
+            keyHistory[nextKey] = [];
+            return nextKey;
+        }
+    }
+    return null;
+}
+
+function generateWordBatch(count = 15) {
+    const valid = allWords.filter(word => [...word].every(ch => keyHistory[ch] !== null));
+    const batch = [];
+    for (let i = 0; i < count; i++) {
+        batch.push(valid[Math.floor(Math.random() * valid.length)]);
+    }
+    return batch;
+}
+
     const allWords = [...new Set([...starterWords, ...commonWords, ...rareWords])];
     const validWords = allWords.filter(word => [...word].every(ch => keyHistory[ch] !== null));
 
-    const chosen = [];
-for (let i = 0; i < 15; i++) {
-  const word = validWords[Math.floor(Math.random() * validWords.length)];
-  chosen.push(word);
-}
+    let chosen = generateWordBatch(15);
 const practiceText = chosen.join(' ');
 
 
 
   const testContainer = document.getElementById('zone1-test');
   const accuracyDisplay = document.getElementById('zone1-accuracy');
-  const speedDisplay = document.getElementById('zone1-speed')
+  const speedDisplay = document.getElementById('zone1-speed');
 
   let charSpans = [];
   let cursorIndex = 0;
   let startTime = null;
+  let lastKeyTime = null;
   let errors = 0;
 
   function renderTest(text) {
     testContainer.innerHTML = '';
     charSpans = [...text].map((char,idx) => {
       const span = document.createElement('span');
-      span.textContent= char;
-      if (idx===0) {
+      span.textContent = char;
+      if (idx === 0) {
         span.classList.add('current');
       }   
         testContainer.appendChild(span);
         return span;
     });
-    cursorIndex= 0;
+    cursorIndex = 0;
     startTime = null;
-    errors =0
+    errors = 0;
   }
   function speakLetter(letter) {
-    letter= letter.toUpperCase()
+    letter = letter.toUpperCase();
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(letter);
     window.speechSynthesis.speak(utterance);
   } 
   renderTest(practiceText);
+  renderKeyBar("audio-key-bar");
 
   document.getElementById('audio-play').addEventListener('click', function()  {
-    document.getElementById('audio-play').hidden = 'true'
-    speakLetter(chosen[wordIdx][letterIdx]) 
-    document.addEventListener('keydown', (e) => {
-      if (startTime === null) {
-        startTime= performance.now();
+    audioActive = true;
+    document.getElementById('audio-play').hidden = true;
+    speakLetter(chosen[wordIdx][letterIdx]);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (mode!== 'audio-based-div' || !audioActive || e.key.length!==1) return;
+    if (mode !== 'audio-based-div') return;
+    if (startTime === null) {
+      startTime = performance.now();
+      lastKeyTime = startTime;
+    }
+    if (e.key === chosen[wordIdx][letterIdx] ) {
+      const now = performance.now();
+      recordKeySpeed(e.key, now - lastKeyTime);
+      lastKeyTime = now;
+      const newlyUnlocked = checkAndUnlockNextKey();
+      if (newlyUnlocked) {
+        renderKeyBar("audio-key-bar", newlyUnlocked);
       }
-      if (e.key === chosen[wordIdx][letterIdx] ) {
-        if (wordIdx >= chosen.length) {
-          
-        }
-        letterIdx++;
-        if (letterIdx >= chosen[wordIdx].length) {
-          letterIdx = 0;
-          wordIdx++;
-        }
-        speakLetter(chosen[wordIdx][letterIdx])
-        
+
+      letterIdx++;
+      if (letterIdx >= chosen[wordIdx].length) {
+        letterIdx = 0;
+        wordIdx++;
+      }   
+      if (wordIdx >= chosen.length) {
+        audioActive= false;
+        const minutes = (performance.now() - startTime) / 60000;
+        const totalChars = chosen.join('').length;
+        const wpm = Math.round((totalChars/5) /minutes);
+        const accuracy = Math.round((totalChars / (totalChars+ errors))*100 )
       }
-    });
+      else {
+        speakLetter(chosen[wordIdx][letterIdx]);
+      }
+    }
   });
 });
